@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+
+/* Colours come from Hong Kong's green minibuses: green body, white route plate, red fare. */
+:root {
+  --page: #eef3f0;
+  --plate: #ffffff;
+  --ink: #14231d;
+  --muted: #55675f;
+  --rule: #d3ded8;
+  --body: #0b5c42;
+  --fare: #c3212f;
+  --tag: #ffd447;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0e1a15;
+    --plate: #16261f;
+    --ink: #e8f0ec;
+    --muted: #9db0a7;
+    --rule: #294036;
+    --body: #0b4a36;
+    --fare: #ff8087;
+    --tag: #ffd447;
+  }
+}
+@theme inline {
+  --color-page: var(--page);
+  --color-plate: var(--plate);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-body: var(--body);
+  --color-fare: var(--fare);
+  --color-tag: var(--tag);
+  --font-sans: 'PingFang HK', 'Noto Sans HK', 'Noto Sans CJK HK', 'Microsoft JhengHei', system-ui, sans-serif;
+}
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 3px solid var(--fare);
+  outline-offset: 2px;
+}
