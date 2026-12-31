@@ -26,10 +26,14 @@ export function popular(skills: Skill[], source: string): Skill[] {
     .sort((a, b) => (b.metric ?? -1) - (a.metric ?? -1))
 }
 
-export function newest(skills: Skill[]): Skill[] {
+/** New skills of one source, most used first. Without numbers: most recent first. */
+export function newest(skills: Skill[], source: string): Skill[] {
   return skills
-    .filter((s) => s.new_since)
-    .sort((a, b) => Date.parse(b.new_since!) - Date.parse(a.new_since!))
+    .filter((s) => s.source === source && s.new_since)
+    .sort(
+      (a, b) =>
+        (b.metric ?? -1) - (a.metric ?? -1) || Date.parse(b.new_since!) - Date.parse(a.new_since!),
+    )
 }
 
 export function matches(item: Skill | Tip, words: string): boolean {

@@ -26,6 +26,8 @@ DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 TIMEZONE = ZoneInfo("America/Toronto")
 NEW_FOR = timedelta(days=14)
 MAX_TIPS = 80
+# Anyone can publish, so a new skill needs some use before it is worth showing.
+MIN_METRIC_WHEN_NEW = {"github": 5, "clawhub": 100}
 
 log = logging.getLogger("ingest")
 
@@ -102,7 +104,8 @@ def _mark_new(skills: list[Skill], first_seen: dict, fresh: set[str], now: datet
                 first_seen[skill.id] = now.isoformat() if seen_before else "baseline"
             when = first_seen.get(skill.id, "baseline")
         is_new = when != "baseline" and now - datetime.fromisoformat(when) <= NEW_FOR
-        skill.new_since = when if is_new else None
+        used = skill.metric is None or skill.metric >= MIN_METRIC_WHEN_NEW.get(skill.source, 0)
+        skill.new_since = when if is_new and used else None
 
 
 def _newest_unique(tips: list[Tip]) -> list[Tip]:

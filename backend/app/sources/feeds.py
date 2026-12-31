@@ -50,13 +50,15 @@ def parse(feed: Feed, content: bytes) -> list[Tip]:
         if not url or not when:
             continue
         body = entry.get("summary") or (entry.get("content") or [{}])[0].get("value", "")
+        title = html_to_text(entry.get("title"))
+        summary = html_to_text(body).removeprefix(title).lstrip(" :-")
         tips.append(
             Tip(
                 id=url,
                 source=feed.name,
-                title=feed.title_prefix + html_to_text(entry.get("title")),
+                title=feed.title_prefix + title,
                 url=url,
-                summary=shorten(html_to_text(body)),
+                summary=shorten(summary),
                 published_at=datetime(*when[:6], tzinfo=UTC).isoformat(),
             )
         )

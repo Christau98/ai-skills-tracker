@@ -17,7 +17,7 @@ URL = "https://clawhub.ai/api/v1/skills"
 
 def fetch(client: httpx.Client, now: datetime) -> list[Skill]:
     found: dict[str, Skill] = {}
-    for sort in ("downloads", "createdAt"):
+    for sort in ("downloads", "trending"):
         response = client.get(URL, params={"sort": sort, "limit": 100, "nonSuspiciousOnly": "true"})
         response.raise_for_status()
         for skill in parse(response.json()):

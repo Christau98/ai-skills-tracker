@@ -13,13 +13,15 @@ test('popular ranks one source, unknown counts last', () => {
   expect(popular(list, 'github').map((s) => s.id)).toEqual(['b', 'a'])
 })
 
-test('newest leaves out skills that are not new', () => {
+test('newest keeps new skills of one source, most used first', () => {
   const list = [
     skill({ id: 'a' }),
     skill({ id: 'b', new_since: '2026-12-01T00:00:00Z' }),
     skill({ id: 'c', new_since: '2026-12-02T00:00:00Z' }),
+    skill({ id: 'd', new_since: '2026-12-01T00:00:00Z', metric: 9 }),
+    skill({ id: 'e', new_since: '2026-12-02T00:00:00Z', source: 'clawhub' }),
   ]
-  expect(newest(list).map((s) => s.id)).toEqual(['c', 'b'])
+  expect(newest(list, 'github').map((s) => s.id)).toEqual(['d', 'c', 'b'])
 })
 
 test('search needs every word, in any order', () => {
