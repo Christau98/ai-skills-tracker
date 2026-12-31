@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import httpx
 
@@ -65,6 +65,38 @@ def test_clawhub_reads_milliseconds_and_missing_stats():
     assert first.url == "https://clawhub.ai/steipete/skills/gifgrep"
     assert first.created_at == "2025-12-29T00:00:00+00:00"
     assert (first.metric, second.metric) == (12, None)
+
+
+def test_clawhub_pages_back_to_14_days_and_keeps_used_skills():
+    def row(slug, days_old, downloads):
+        created = int((NOW - timedelta(days=days_old)).timestamp() * 1000)
+        return {
+            "ownerHandle": "o",
+            "slug": slug,
+            "displayName": slug,
+            "stats": {"downloads": downloads},
+            "createdAt": created,
+        }
+
+    pages = {
+        None: {"items": [row("used", 1, 150), row("unused", 1, 3)], "nextCursor": "2"},
+        "2": {"items": [], "nextCursor": "3"},  # everything on this page was suspicious
+        "3": {"items": [row("busy", 13, 900), row("too-old", 15, 999)], "nextCursor": "4"},
+        "4": {"items": [row("older", 16, 999)], "nextCursor": "5"},
+    }
+    asked = []
+
+    def reply(request):
+        params = request.url.params
+        if params["sort"] == "downloads":
+            return httpx.Response(200, json={"items": [row("famous", 300, 5000)]})
+        asked.append(params.get("cursor"))
+        return httpx.Response(200, json=pages[params.get("cursor")])
+
+    with httpx.Client(transport=httpx.MockTransport(reply)) as client:
+        names = [s.name for s in clawhub.fetch(client, NOW)]
+    assert names == ["famous", "busy", "used"]
+    assert asked == [None, "2", "3", "4"]  # stops at the first page that is all too old
 
 
 def test_anthropic_falls_back_to_a_safe_link():

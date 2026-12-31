@@ -6,8 +6,8 @@ The page text is Cantonese (Traditional Chinese). Fetched descriptions stay in E
 ## Status
 
 - [x] Stage 1: static page on GitHub Pages, data as JSON in this repo
-- [x] Stage 2: checks on every pull request, Dependabot, daily data on the `data` branch.
-      Still to do by hand on GitHub: a ruleset on `main`. Then delete the old `data/` from `main`
+- [x] Stage 2: checks on every pull request, ruleset on `main`, Dependabot,
+      daily data on the `data` branch
 - [ ] Stage 3: FastAPI on Render, Neon Postgres. Import `snapshots/` from the `data` branch
 - [ ] Stage 4: "rising" list, from 7-day star growth
 - [ ] Stage 5: move to GCP Cloud Run

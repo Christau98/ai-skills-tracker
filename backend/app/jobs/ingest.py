@@ -20,14 +20,17 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from app.models import Skill, Tip
-from app.sources import SKILL_SOURCES, TIP_SOURCES
+from app.sources import SKILL_SOURCES, TIP_SOURCES, clawhub, github
 
 DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 TIMEZONE = ZoneInfo("America/Toronto")
 NEW_FOR = timedelta(days=14)
 MAX_TIPS = 80
 # Anyone can publish, so a new skill needs some use before it is worth showing.
-MIN_METRIC_WHEN_NEW = {"github": 5, "clawhub": 100}
+MIN_METRIC_WHEN_NEW = {
+    github.NAME: github.MIN_STARS_WHEN_NEW,
+    clawhub.NAME: clawhub.MIN_DOWNLOADS_WHEN_NEW,
+}
 
 log = logging.getLogger("ingest")
 
