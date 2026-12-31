@@ -8,7 +8,8 @@
     "dev": "vite",
     "test": "vitest run",
     "prebuild": "npm run copy-data",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run bundle",
+    "bundle": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

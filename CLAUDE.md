@@ -6,9 +6,9 @@ The page text is Cantonese (Traditional Chinese). Fetched descriptions stay in E
 ## Status
 
 - [x] Stage 1: static page on GitHub Pages, data as JSON in this repo
-- [ ] Stage 2: checks on every pull request, rules on `main`, Dependabot.
-      Move the daily data commit to a `data` branch, because the rules will block the bot on `main`
-- [ ] Stage 3: FastAPI on Render, Neon Postgres. Import `data/snapshots/`
+- [x] Stage 2: checks on every pull request, Dependabot, daily data on the `data` branch.
+      Still to do by hand on GitHub: a ruleset on `main`. Then delete the old `data/` from `main`
+- [ ] Stage 3: FastAPI on Render, Neon Postgres. Import `snapshots/` from the `data` branch
 - [ ] Stage 4: "rising" list, from 7-day star growth
 - [ ] Stage 5: move to GCP Cloud Run
 
@@ -19,9 +19,13 @@ Do one stage at a time. Update this list when a stage is done.
 - `backend/app/sources/`: one module per source, each with `fetch(client, now)`; register in `__init__.py`
 - `backend/app/jobs/ingest.py`: runs every source, writes `data/`
 - `frontend/src/`: React page. `types.ts` must match `backend/app/models.py`
-- `.github/workflows/update-site.yml`: test, fetch, build, commit data, deploy
+- `.github/workflows/checks.yml`: tests, on every pull request and before each deploy
+- `.github/workflows/update-site.yml`: check, fetch, build, save data, deploy
+- `scripts/data-branch.sh`: `load` or `save` the `data` branch
 
 ## Commands
+
+    scripts/data-branch.sh load     # get the newest real data
 
     cd backend
     python3 -m venv .venv && . .venv/bin/activate
@@ -40,5 +44,6 @@ Do one stage at a time. Update this list when a stage is done.
 - Never install or run a skill. Never call one safe: show only what its source says.
 - One broken source must not stop the others.
 - Do not compare stars with downloads. Rank each source on its own.
-- `data/` is written by the bot. Do not edit it by hand, and run `git pull` before starting work.
+- `data/` is written by the bot. Do not edit or commit it by hand.
+- Change `main` only through a pull request.
 - Tests use small made-up samples, never the network.

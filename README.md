@@ -11,6 +11,6 @@
 1. Settings → Pages → Source 揀 **GitHub Actions**。
 2. Actions → **Update site** → **Run workflow**。
 
-之後每日 07:23（多倫多時間）自動更新，每次改 `main` 亦會重新上線。
+之後每日自動更新，每次改 `main` 亦會重新上線。每日資料存喺 `data` branch。
 
 架構同指令見 [CLAUDE.md](CLAUDE.md)。
