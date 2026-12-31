@@ -90,13 +90,25 @@ def test_changelog_versions_stay_separate():
     assert tips[0].published_at == "2026-12-24T06:08:36+00:00"
 
 
+def test_feed_summary_does_not_repeat_the_title():
+    content = CHANGELOG.replace(b"<li>Check", b"<li>2.1.358: Check")
+    assert feeds.parse(feeds.FEEDS[0], content)[0].summary == "Check rm, always Two"
+
+
+def test_hacker_news_drops_titles_that_are_not_about_ai():
+    hit = {"objectID": "1", "created_at": "2026-12-29T10:00:00Z", "points": 99}
+    titles = ["Which skills will you learn?", "A modern SVG editor", "Said it plainly", "AI agents"]
+    tips = hacker_news.parse({"hits": [hit | {"title": t} for t in titles]})
+    assert [t.title for t in tips] == ["AI agents"]
+
+
 def test_hacker_news_post_without_link_uses_discussion():
     hit = {
         "objectID": "99",
-        "title": "Ask HN: &amp; skills?",
+        "title": "Ask HN: Claude &amp; skills?",
         "created_at": "2026-12-29T10:00:00Z",
         "points": 55,
     }
     tip = hacker_news.parse({"hits": [hit]})[0]
     assert tip.url == "https://news.ycombinator.com/item?id=99"
-    assert tip.title == "Ask HN: & skills?"
+    assert tip.title == "Ask HN: Claude & skills?"

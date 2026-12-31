@@ -47,6 +47,13 @@ def test_creation_date_wins_over_first_seen(tmp_path):
     assert [bool(s["new_since"]) for s in data["skills"]] == [False, True]
 
 
+def test_new_clawhub_skill_needs_some_downloads(tmp_path):
+    fresh = {"source": "clawhub", "created_at": "2026-12-28T00:00:00Z"}
+    skills = [skill("unused", metric=99, **fresh), skill("used", metric=100, **fresh)]
+    _, data = ingest(tmp_path, {"clawhub": lambda c, n: skills})
+    assert [bool(s["new_since"]) for s in data["skills"]] == [False, True]
+
+
 def test_broken_source_keeps_old_items_but_not_in_snapshot(tmp_path):
     ingest(tmp_path, {"s": lambda c, n: [skill("a", metric=5)]})
     ok, data = ingest(tmp_path, {"s": broken}, now=NOW + timedelta(days=1))

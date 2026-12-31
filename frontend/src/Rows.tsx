@@ -3,7 +3,7 @@ import type { Skill, Tip } from './types'
 
 const link = 'font-bold break-words underline decoration-rule decoration-2 underline-offset-4'
 
-export function SkillRow({ skill, rank, showSource }: { skill: Skill; rank?: number; showSource: boolean }) {
+export function SkillRow({ skill, rank }: { skill: Skill; rank?: number }) {
   return (
     <li className="flex gap-3 border-t border-rule px-4 py-4">
       {rank && (
@@ -22,7 +22,6 @@ export function SkillRow({ skill, rank, showSource }: { skill: Skill; rank?: num
         </div>
         <p className="text-sm break-words text-muted">
           {skill.owner}
-          {showSource && `（${sourceName(skill.source)}）`}
         </p>
         {skill.description && <p className="mt-1.5 leading-relaxed break-words">{skill.description}</p>}
         <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">

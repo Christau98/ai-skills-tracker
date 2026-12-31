@@ -81,7 +81,7 @@ export function App() {
                 今次更新唔到：{failedSources(data).map(sourceName).join('、')}。如果之前有資料，會顯示舊嘅。
               </p>
             )}
-            {tab === 'popular' && (
+            {tab !== 'tips' && (
               <div className="flex gap-2 overflow-x-auto px-4 py-3" role="group" aria-label="來源">
                 {SKILL_SOURCES.map((name) => (
                   <button
@@ -119,7 +119,7 @@ interface ListProps {
 
 function select({ data, tab, source, words }: Omit<ListProps, 'shown'>) {
   if (tab === 'tips') return { skills: [], tips: data.tips.filter((t) => matches(t, words)) }
-  const skills = tab === 'new' ? newest(data.skills) : popular(data.skills, source)
+  const skills = tab === 'new' ? newest(data.skills, source) : popular(data.skills, source)
   // Rank before searching, so a result keeps its true place in the list.
   const ranked = skills.map((skill, index) => ({ skill, rank: index + 1 }))
   return { skills: ranked.filter(({ skill }) => matches(skill, words)), tips: [] }
@@ -131,7 +131,7 @@ function List(props: ListProps) {
 
   if (skills.length + tips.length === 0) {
     if (words) return <Notice>搵唔到「{words}」。試下用英文或者少啲字。</Notice>
-    if (tab === 'new') return <Notice>最近 14 日未見到新 skills。</Notice>
+    if (tab === 'new') return <Notice>呢個來源最近 14 日未見到新 skills。</Notice>
     return <Notice>呢個來源暫時未有資料。</Notice>
   }
   return (
@@ -141,7 +141,6 @@ function List(props: ListProps) {
           key={skill.id}
           skill={skill}
           rank={tab === 'popular' && skill.metric !== null ? rank : undefined}
-          showSource={tab === 'new'}
         />
       ))}
       {tips.slice(0, shown).map((tip) => (
